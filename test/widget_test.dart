@@ -28,6 +28,20 @@ void main() {
     expect(cart.discount, 204);
 
     cart.clearCart();
+    for (final id in ['coffee', 'honey', 'cheese', 'bread', 'croissant']) {
+      cart.addToCart(Product.catalog.firstWhere((product) => product.id == id));
+    }
+    expect(cart.subtotal, 2000);
+    expect(cart.discount, 0);
+
+    cart.addToCart(
+      Product.catalog.firstWhere((product) => product.id == 'strawberry'),
+    );
+    expect(cart.subtotal, 2320);
+    expect(cart.discount, 232);
+    expect(cart.total, 2088);
+
+    cart.clearCart();
     expect(cart.isEmpty, isTrue);
     expect(cart.total, 0);
   });
@@ -57,6 +71,7 @@ void main() {
 
     final addButton = find.text('Add').first;
     await tester.ensureVisible(addButton);
+    await tester.pumpAndSettle();
     await tester.tap(addButton);
     await tester.pump();
     await tester.tap(find.byKey(const Key('cart_button')));
@@ -64,11 +79,11 @@ void main() {
 
     expect(find.text('Avocado'), findsOneWidget);
     expect(find.text('Total items'), findsOneWidget);
-    expect(find.text('1'), findsOneWidget);
+    expect(find.text('1'), findsNWidgets(2));
 
     await tester.tap(find.byIcon(Icons.add));
     await tester.pump();
-    expect(find.text('2'), findsOneWidget);
+    expect(find.text('2'), findsNWidgets(2));
 
     await tester.tap(find.text('Clear cart'));
     await tester.pump();
