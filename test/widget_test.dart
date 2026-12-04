@@ -110,6 +110,14 @@ void main() {
     expect(wideRects.first.left, closeTo(20, 1));
     expect(wideRects.last.right, closeTo(1180, 1));
     expect(wideRects.map((rect) => rect.top).toSet(), hasLength(1));
+
+    tester.view.physicalSize = const Size(206, 800);
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(
+      tester.getSize(find.byKey(const ValueKey('avocado'))).width,
+      greaterThan(140),
+    );
   });
 
   testWidgets('products can be added, adjusted, and cleared from the cart', (

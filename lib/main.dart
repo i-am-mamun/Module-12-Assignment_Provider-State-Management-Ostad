@@ -209,13 +209,23 @@ class ProductListScreen extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
               sliver: SliverLayoutBuilder(
                 builder: (context, constraints) {
-                  final columns = constraints.crossAxisExtent > 650 ? 3 : 2;
+                  final columns = switch (constraints.crossAxisExtent) {
+                    < 240 => 1,
+                    > 900 => 4,
+                    > 650 => 3,
+                    _ => 2,
+                  };
                   return SliverGrid(
                     gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                       crossAxisCount: columns,
                       mainAxisSpacing: 13,
                       crossAxisSpacing: 13,
-                      childAspectRatio: columns == 2 ? 0.72 : 0.83,
+                      childAspectRatio: switch (columns) {
+                        1 => 0.92,
+                        2 => 0.72,
+                        3 => 0.83,
+                        _ => 0.98,
+                      },
                     ),
                     delegate: SliverChildBuilderDelegate((context, index) {
                       final product = provider.filteredProducts[index];
@@ -347,6 +357,8 @@ class _PromoBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final compact = MediaQuery.sizeOf(context).width < 240;
+
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: 0, end: 1),
       duration: const Duration(milliseconds: 650),
@@ -403,22 +415,28 @@ class _PromoBanner extends StatelessWidget {
                           color: Colors.white.withValues(alpha: 0.22),
                         ),
                       ),
-                      child: const Text(
-                        'FRESH  ·  LOCAL  ·  GOOD',
+                      child: Text(
+                        compact
+                            ? 'FRESH  ·  LOCAL'
+                            : 'FRESH  ·  LOCAL  ·  GOOD',
                         style: TextStyle(
                           color: Colors.white,
-                          fontSize: 9,
+                          fontSize: compact ? 8 : 9,
                           fontWeight: FontWeight.w700,
-                          letterSpacing: 1.15,
+                          letterSpacing: compact ? 0.9 : 1.15,
                         ),
                       ),
                     ),
                     const SizedBox(height: 11),
                     Text(
-                      'Good food,\nmade brighter.',
+                      compact
+                          ? 'Good food,\nbetter days.'
+                          : 'Good food,\nmade brighter.',
                       style: TextStyle(
                         color: Colors.white,
-                        fontSize: MediaQuery.sizeOf(context).width < 360
+                        fontSize: compact
+                            ? 16
+                            : MediaQuery.sizeOf(context).width < 360
                             ? 23
                             : 27,
                         height: 1.08,
@@ -452,9 +470,9 @@ class _PromoBanner extends StatelessWidget {
                           filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
                           child: Container(
                             width: double.infinity,
-                            padding: const EdgeInsets.symmetric(
+                            padding: EdgeInsets.symmetric(
                               horizontal: 12,
-                              vertical: 10,
+                              vertical: compact ? 8 : 10,
                             ),
                             decoration: BoxDecoration(
                               color: Colors.white.withValues(alpha: 0.15),
@@ -467,8 +485,8 @@ class _PromoBanner extends StatelessWidget {
                             child: Row(
                               children: [
                                 Container(
-                                  width: 36,
-                                  height: 36,
+                                  width: compact ? 30 : 36,
+                                  height: compact ? 30 : 36,
                                   decoration: BoxDecoration(
                                     color: Colors.white.withValues(alpha: 0.17),
                                     borderRadius: BorderRadius.circular(11),
@@ -485,7 +503,7 @@ class _PromoBanner extends StatelessWidget {
                                   ),
                                 ),
                                 const SizedBox(width: 10),
-                                const Expanded(
+                                Expanded(
                                   child: Column(
                                     crossAxisAlignment:
                                         CrossAxisAlignment.start,
@@ -495,7 +513,7 @@ class _PromoBanner extends StatelessWidget {
                                         '10% OFF',
                                         style: TextStyle(
                                           color: Colors.white,
-                                          fontSize: 15,
+                                          fontSize: compact ? 13 : 15,
                                           height: 1.1,
                                           fontWeight: FontWeight.w900,
                                           shadows: [
@@ -508,10 +526,12 @@ class _PromoBanner extends StatelessWidget {
                                       ),
                                       SizedBox(height: 3),
                                       Text(
-                                        'Shop over ৳2,000',
+                                        compact
+                                            ? '৳2,000+ to save'
+                                            : 'Shop over ৳2,000',
                                         style: TextStyle(
                                           color: Colors.white,
-                                          fontSize: 10,
+                                          fontSize: compact ? 8 : 10,
                                           fontWeight: FontWeight.w600,
                                           shadows: [
                                             Shadow(
@@ -524,25 +544,29 @@ class _PromoBanner extends StatelessWidget {
                                     ],
                                   ),
                                 ),
-                                const SizedBox(width: 8),
-                                Container(
-                                  width: 34,
-                                  height: 34,
-                                  decoration: BoxDecoration(
-                                    color: Colors.white.withValues(alpha: 0.13),
-                                    shape: BoxShape.circle,
-                                    border: Border.all(
+                                if (!compact) ...[
+                                  const SizedBox(width: 8),
+                                  Container(
+                                    width: 34,
+                                    height: 34,
+                                    decoration: BoxDecoration(
                                       color: Colors.white.withValues(
-                                        alpha: 0.24,
+                                        alpha: 0.13,
+                                      ),
+                                      shape: BoxShape.circle,
+                                      border: Border.all(
+                                        color: Colors.white.withValues(
+                                          alpha: 0.24,
+                                        ),
                                       ),
                                     ),
+                                    child: const Icon(
+                                      Icons.arrow_forward_rounded,
+                                      color: Colors.white,
+                                      size: 17,
+                                    ),
                                   ),
-                                  child: const Icon(
-                                    Icons.arrow_forward_rounded,
-                                    color: Colors.white,
-                                    size: 17,
-                                  ),
-                                ),
+                                ],
                               ],
                             ),
                           ),
