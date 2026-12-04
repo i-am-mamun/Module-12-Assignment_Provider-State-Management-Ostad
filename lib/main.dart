@@ -805,6 +805,7 @@ class CartScreen extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
+        centerTitle: false,
         title: const Text(
           'Your basket',
           style: TextStyle(fontWeight: FontWeight.w800),
@@ -829,19 +830,177 @@ class CartScreen extends StatelessWidget {
                 key: const ValueKey('cart-items'),
                 children: [
                   Expanded(
-                    child: ListView.separated(
-                      padding: const EdgeInsets.fromLTRB(20, 8, 20, 18),
-                      itemCount: provider.items.length,
-                      separatorBuilder: (_, _) => const SizedBox(height: 12),
-                      itemBuilder: (context, index) {
-                        final item = provider.items[index];
-                        return _CartItemCard(item: item);
-                      },
+                    child: ListView(
+                      padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
+                      children: [
+                        _SavingsProgressCard(provider: provider),
+                        const SizedBox(height: 20),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            const Text(
+                              'Your items',
+                              style: TextStyle(
+                                color: _ink,
+                                fontSize: 18,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                            Text(
+                              '${provider.items.length} ${provider.items.length == 1 ? 'product' : 'products'} · ${provider.itemCount} ${provider.itemCount == 1 ? 'item' : 'items'}',
+                              style: const TextStyle(
+                                color: _muted,
+                                fontSize: 11,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 12),
+                        for (final item in provider.items) ...[
+                          _CartItemCard(item: item),
+                          const SizedBox(height: 10),
+                        ],
+                        const SizedBox(height: 12),
+                        _SuggestedProducts(provider: provider),
+                      ],
                     ),
                   ),
                   _CartSummary(provider: provider),
                 ],
               ),
+      ),
+    );
+  }
+}
+
+class _SavingsProgressCard extends StatelessWidget {
+  const _SavingsProgressCard({required this.provider});
+
+  final CartProvider provider;
+
+  @override
+  Widget build(BuildContext context) {
+    final unlocked = provider.discount > 0;
+    final nextTakaToUnlock =
+        CartProvider.discountThreshold + 1 - provider.subtotal;
+    final progress = (provider.subtotal / (CartProvider.discountThreshold + 1))
+        .clamp(0.0, 1.0)
+        .toDouble();
+
+    return Container(
+      padding: const EdgeInsets.all(15),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFFEAF2E9), Color(0xFFF4F6F0)],
+        ),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: const Color(0xFFDCE8D9)),
+        boxShadow: [
+          BoxShadow(
+            color: _forest.withValues(alpha: 0.07),
+            blurRadius: 16,
+            offset: const Offset(0, 6),
+          ),
+        ],
+      ),
+      child: Column(
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 42,
+                height: 42,
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.82),
+                  borderRadius: BorderRadius.circular(13),
+                ),
+                child: Icon(
+                  unlocked ? Icons.check_rounded : Icons.sell_rounded,
+                  color: _forest,
+                  size: 21,
+                ),
+              ),
+              const SizedBox(width: 11),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      unlocked ? '10% savings unlocked' : 'Unlock 10% off',
+                      style: const TextStyle(
+                        color: _ink,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      unlocked
+                          ? 'You save ${formatTaka(provider.discount)} today'
+                          : 'Add ${formatTaka(nextTakaToUnlock)} more to save',
+                      style: const TextStyle(color: _muted, fontSize: 11),
+                    ),
+                  ],
+                ),
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
+                decoration: BoxDecoration(
+                  color: _forest,
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: const Text(
+                  '10% OFF',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 10,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 15),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(10),
+            child: TweenAnimationBuilder<double>(
+              tween: Tween(begin: 0, end: progress),
+              duration: const Duration(milliseconds: 450),
+              curve: Curves.easeOutCubic,
+              builder: (context, value, _) => LinearProgressIndicator(
+                value: value,
+                minHeight: 7,
+                backgroundColor: Colors.white.withValues(alpha: 0.85),
+                valueColor: const AlwaysStoppedAnimation(_forest),
+              ),
+            ),
+          ),
+          const SizedBox(height: 7),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                formatTaka(provider.subtotal),
+                style: const TextStyle(
+                  color: _forest,
+                  fontSize: 10,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const Text(
+                '৳2,000+',
+                style: TextStyle(
+                  color: _muted,
+                  fontSize: 10,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }
@@ -859,7 +1018,15 @@ class _CartItemCard extends StatelessWidget {
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(19),
+        border: Border.all(color: const Color(0xFFEEF0EB)),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFF20352A).withValues(alpha: 0.045),
+            blurRadius: 13,
+            offset: const Offset(0, 4),
+          ),
+        ],
       ),
       child: Row(
         children: [
@@ -990,6 +1157,149 @@ class _QuantityButton extends StatelessWidget {
   }
 }
 
+class _SuggestedProducts extends StatelessWidget {
+  const _SuggestedProducts({required this.provider});
+
+  final CartProvider provider;
+
+  @override
+  Widget build(BuildContext context) {
+    final cartProductIds = provider.items
+        .map((item) => item.product.id)
+        .toSet();
+    final suggestions = Product.catalog
+        .where((product) => !cartProductIds.contains(product.id))
+        .take(6)
+        .toList();
+
+    if (suggestions.isEmpty) return const SizedBox.shrink();
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            const Text(
+              'More to discover',
+              style: TextStyle(
+                color: _ink,
+                fontSize: 17,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+            Text(
+              'QUICK ADD',
+              style: TextStyle(
+                color: _forest.withValues(alpha: 0.75),
+                fontSize: 9,
+                fontWeight: FontWeight.w800,
+                letterSpacing: 0.9,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 11),
+        SizedBox(
+          height: 164,
+          child: ListView.separated(
+            scrollDirection: Axis.horizontal,
+            itemCount: suggestions.length,
+            separatorBuilder: (_, _) => const SizedBox(width: 11),
+            itemBuilder: (context, index) =>
+                _SuggestionCard(product: suggestions[index]),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _SuggestionCard extends StatelessWidget {
+  const _SuggestionCard({required this.product});
+
+  final Product product;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 137,
+      padding: const EdgeInsets.all(8),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: const Color(0xFFEEF0EB)),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFF20352A).withValues(alpha: 0.035),
+            blurRadius: 10,
+            offset: const Offset(0, 3),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(11),
+              child: Image.asset(
+                product.imageAsset,
+                width: double.infinity,
+                fit: BoxFit.cover,
+                semanticLabel: product.name,
+              ),
+            ),
+          ),
+          const SizedBox(height: 7),
+          Text(
+            product.name,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              color: _ink,
+              fontSize: 11,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  formatTaka(product.price),
+                  style: const TextStyle(
+                    color: _forest,
+                    fontSize: 11,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ),
+              Material(
+                color: _forest,
+                shape: const CircleBorder(),
+                child: InkWell(
+                  customBorder: const CircleBorder(),
+                  onTap: () => context.read<CartProvider>().addToCart(product),
+                  child: const SizedBox(
+                    width: 25,
+                    height: 25,
+                    child: Icon(
+                      Icons.add_rounded,
+                      color: Colors.white,
+                      size: 16,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _CartSummary extends StatelessWidget {
   const _CartSummary({required this.provider});
 
@@ -1023,7 +1333,9 @@ class _CartSummary extends StatelessWidget {
             const SizedBox(height: 11),
             _SummaryRow(
               label: 'Discount (10%)',
-              value: '- ${formatTaka(provider.discount)}',
+              value: provider.discount > 0
+                  ? '- ${formatTaka(provider.discount)}'
+                  : formatTaka(0),
               valueColor: _forest,
             ),
             const Padding(

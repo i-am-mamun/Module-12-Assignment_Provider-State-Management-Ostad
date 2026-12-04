@@ -12,6 +12,8 @@ class CartItem {
 }
 
 class CartProvider extends ChangeNotifier {
+  static const discountThreshold = 2000;
+
   final Map<String, CartItem> _items = {};
   String _searchQuery = '';
   String _selectedCategory = 'All';
@@ -28,7 +30,7 @@ class CartProvider extends ChangeNotifier {
       _items.values.fold(0, (total, item) => total + item.quantity);
   int get subtotal =>
       _items.values.fold(0, (total, item) => total + item.total);
-  double get discount => subtotal > 2000 ? subtotal * 0.1 : 0;
+  double get discount => subtotal > discountThreshold ? subtotal * 0.1 : 0;
   double get total => subtotal - discount;
   bool get isEmpty => _items.isEmpty;
 

@@ -10,6 +10,8 @@ data is stored locally in the app; no backend or database is used.
 - Add products to the cart, adjust quantities, or remove items.
 - View item count, subtotal, a 10% discount on subtotals above ৳2,000, and the
   final total.
+- Track progress toward the discount and quickly add suggested local products
+  from the cart.
 - Clear the cart and return to shopping from the empty-cart screen.
 - View a locally bundled market photo banner with the discount threshold
   highlighted, plus subtle transitions for cart and quantity interactions.
