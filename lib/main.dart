@@ -212,12 +212,14 @@ class ProductListScreen extends StatelessWidget {
                       crossAxisSpacing: 13,
                       childAspectRatio: columns == 2 ? 0.72 : 0.83,
                     ),
-                    delegate: SliverChildBuilderDelegate(
-                      (context, index) => ProductCard(
-                        product: provider.filteredProducts[index],
-                      ),
-                      childCount: provider.filteredProducts.length,
-                    ),
+                    delegate: SliverChildBuilderDelegate((context, index) {
+                      final product = provider.filteredProducts[index];
+                      return ProductCard(
+                        key: ValueKey(product.id),
+                        product: product,
+                        animationDelay: Duration(milliseconds: index * 45),
+                      );
+                    }, childCount: provider.filteredProducts.length),
                   );
                 },
               ),
@@ -480,77 +482,174 @@ class _PromoBanner extends StatelessWidget {
   }
 }
 
-class ProductCard extends StatelessWidget {
-  const ProductCard({required this.product, super.key});
+class ProductCard extends StatefulWidget {
+  const ProductCard({
+    required this.product,
+    required this.animationDelay,
+    super.key,
+  });
 
   final Product product;
+  final Duration animationDelay;
+
+  @override
+  State<ProductCard> createState() => _ProductCardState();
+}
+
+class _ProductCardState extends State<ProductCard> {
+  bool _isPressed = false;
+  bool _isHovered = false;
+
+  void _setPressed(bool pressed) {
+    if (_isPressed != pressed) setState(() => _isPressed = pressed);
+  }
+
+  void _setHovered(bool hovered) {
+    if (_isHovered != hovered) setState(() => _isHovered = hovered);
+  }
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(11),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(18),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFF20352A).withValues(alpha: 0.045),
-            blurRadius: 14,
-            offset: const Offset(0, 5),
-          ),
-        ],
+    final product = widget.product;
+
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0, end: 1),
+      duration: const Duration(milliseconds: 360) + widget.animationDelay,
+      curve: Curves.easeOutCubic,
+      builder: (context, progress, child) => Opacity(
+        opacity: progress,
+        child: Transform.translate(
+          offset: Offset(0, 12 * (1 - progress)),
+          child: child,
+        ),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Expanded(
-            child: Container(
-              width: double.infinity,
-              decoration: BoxDecoration(
-                color: product.color,
-                borderRadius: BorderRadius.circular(13),
+      child: Listener(
+        onPointerDown: (_) => _setPressed(true),
+        onPointerUp: (_) => _setPressed(false),
+        onPointerCancel: (_) => _setPressed(false),
+        child: MouseRegion(
+          onEnter: (_) => _setHovered(true),
+          onExit: (_) => _setHovered(false),
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 220),
+            curve: Curves.easeOutCubic,
+            transformAlignment: Alignment.center,
+            transform: Matrix4.identity()
+              ..rotateX(_isHovered ? 0.012 : 0)
+              ..rotateY(_isHovered ? -0.012 : 0)
+              ..scaleByDouble(
+                _isPressed ? 0.985 : 1.0,
+                _isPressed ? 0.985 : 1.0,
+                1.0,
+                1.0,
               ),
-              child: Hero(
-                tag: 'product-${product.id}',
-                child: Icon(product.icon, size: 49, color: _forest),
-              ),
+            padding: const EdgeInsets.all(9),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(19),
+              border: Border.all(color: const Color(0xFFF0F2ED)),
+              boxShadow: [
+                BoxShadow(
+                  color: const Color(0xFF20352A)
+                      .withValues(alpha: _isHovered ? 0.12 : 0.055),
+                  blurRadius: _isHovered ? 20 : 13,
+                  offset: Offset(0, _isHovered ? 9 : 5),
+                ),
+              ],
             ),
-          ),
-          const SizedBox(height: 10),
-          Text(
-            product.name,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              color: _ink,
-              fontSize: 14,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-          const SizedBox(height: 3),
-          Text(
-            product.description,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(color: _muted, fontSize: 11),
-          ),
-          const SizedBox(height: 9),
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  formatTaka(product.price),
-                  style: const TextStyle(
-                    color: _forest,
-                    fontSize: 14,
-                    fontWeight: FontWeight.w800,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      Hero(
+                        tag: 'product-${product.id}',
+                        child: Material(
+                          type: MaterialType.transparency,
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(13),
+                            child: Image.asset(
+                              product.imageAsset,
+                              key: ValueKey('product-image-${product.id}'),
+                              fit: BoxFit.cover,
+                              semanticLabel: product.name,
+                            ),
+                          ),
+                        ),
+                      ),
+                      Positioned(
+                        top: 8,
+                        right: 8,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 5,
+                          ),
+                          decoration: BoxDecoration(
+                            color: Colors.white.withValues(alpha: 0.92),
+                            borderRadius: BorderRadius.circular(20),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withValues(alpha: 0.08),
+                                blurRadius: 8,
+                                offset: const Offset(0, 2),
+                              ),
+                            ],
+                          ),
+                          child: Text(
+                            product.category.toUpperCase(),
+                            style: const TextStyle(
+                              color: _forest,
+                              fontSize: 8,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: 0.55,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-              ),
-              _AddToCartButton(product: product),
-            ],
+                const SizedBox(height: 9),
+                Text(
+                  product.name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: _ink,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 3),
+                Text(
+                  product.description,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(color: _muted, fontSize: 11),
+                ),
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        formatTaka(product.price),
+                        style: const TextStyle(
+                          color: _forest,
+                          fontSize: 14,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ),
+                    _AddToCartButton(product: product),
+                  ],
+                ),
+              ],
+            ),
           ),
-        ],
+        ),
       ),
     );
   }
@@ -574,6 +673,7 @@ class _AddToCartButtonState extends State<_AddToCartButton> {
       button: true,
       label: 'Add ${widget.product.name} to cart',
       child: Material(
+        key: Key('add-to-cart-${widget.product.id}'),
         color: _forest,
         borderRadius: BorderRadius.circular(10),
         child: InkWell(
@@ -772,7 +872,19 @@ class _CartItemCard extends StatelessWidget {
             ),
             child: Hero(
               tag: 'product-${item.product.id}',
-              child: Icon(item.product.icon, color: _forest, size: 31),
+              child: Material(
+                type: MaterialType.transparency,
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(13),
+                  child: Image.asset(
+                    item.product.imageAsset,
+                    width: 67,
+                    height: 67,
+                    fit: BoxFit.cover,
+                    semanticLabel: item.product.name,
+                  ),
+                ),
+              ),
             ),
           ),
           const SizedBox(width: 13),

@@ -7,6 +7,7 @@ class Product {
     required this.description,
     required this.price,
     required this.category,
+    required this.imageAsset,
     required this.icon,
     required this.color,
   });
@@ -16,6 +17,7 @@ class Product {
   final String description;
   final int price;
   final String category;
+  final String imageAsset;
   final IconData icon;
   final Color color;
 
@@ -26,6 +28,7 @@ class Product {
       description: 'Ripe & creamy',
       price: 180,
       category: 'Produce',
+      imageAsset: 'assets/images/products/avocado.jpg',
       icon: Icons.eco_rounded,
       color: Color(0xFFE7F2DE),
     ),
@@ -35,6 +38,7 @@ class Product {
       description: 'Sweet, 250g',
       price: 320,
       category: 'Produce',
+      imageAsset: 'assets/images/products/strawberries.jpg',
       icon: Icons.local_florist_rounded,
       color: Color(0xFFFFE9E5),
     ),
@@ -44,6 +48,7 @@ class Product {
       description: 'Farm fresh, 1L',
       price: 95,
       category: 'Dairy',
+      imageAsset: 'assets/images/products/milk.jpg',
       icon: Icons.water_drop_rounded,
       color: Color(0xFFE5F0FA),
     ),
@@ -53,6 +58,7 @@ class Product {
       description: 'Aged for flavour',
       price: 450,
       category: 'Dairy',
+      imageAsset: 'assets/images/products/cheddar.jpg',
       icon: Icons.breakfast_dining_rounded,
       color: Color(0xFFFFF1D6),
     ),
@@ -62,6 +68,7 @@ class Product {
       description: 'Freshly baked',
       price: 220,
       category: 'Bakery',
+      imageAsset: 'assets/images/products/sourdough.jpg',
       icon: Icons.bakery_dining_rounded,
       color: Color(0xFFF7E9D7),
     ),
@@ -71,6 +78,7 @@ class Product {
       description: 'Flaky & buttery',
       price: 130,
       category: 'Bakery',
+      imageAsset: 'assets/images/products/croissant.jpg',
       icon: Icons.bakery_dining_rounded,
       color: Color(0xFFFFEFD9),
     ),
@@ -80,6 +88,7 @@ class Product {
       description: 'Rich roast, 250g',
       price: 680,
       category: 'Pantry',
+      imageAsset: 'assets/images/products/coffee.jpg',
       icon: Icons.coffee_rounded,
       color: Color(0xFFEDE5DF),
     ),
@@ -89,6 +98,7 @@ class Product {
       description: 'Pure & golden, 500g',
       price: 520,
       category: 'Pantry',
+      imageAsset: 'assets/images/products/honey.jpg',
       icon: Icons.emoji_food_beverage_rounded,
       color: Color(0xFFFFF1C9),
     ),

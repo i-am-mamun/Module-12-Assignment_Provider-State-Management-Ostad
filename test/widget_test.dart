@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ostad_provider_cart/main.dart';
 import 'package:ostad_provider_cart/models/product.dart';
@@ -6,6 +7,13 @@ import 'package:ostad_provider_cart/providers/cart_provider.dart';
 import 'package:provider/provider.dart';
 
 void main() {
+  test('every catalog product has a bundled local photo', () async {
+    for (final product in Product.catalog) {
+      final image = await rootBundle.load(product.imageAsset);
+      expect(image.lengthInBytes, greaterThan(0), reason: product.name);
+    }
+  });
+
   test('cart totals, quantities, and discount stay in sync', () {
     final cart = CartProvider();
     final coffee = Product.catalog.firstWhere(
@@ -69,7 +77,7 @@ void main() {
       ),
     );
 
-    final addButton = find.text('Add').first;
+    final addButton = find.byKey(const Key('add-to-cart-avocado'));
     await tester.ensureVisible(addButton);
     await tester.pumpAndSettle();
     await tester.tap(addButton);
