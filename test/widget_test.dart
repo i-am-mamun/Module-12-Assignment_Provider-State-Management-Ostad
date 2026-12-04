@@ -67,6 +67,51 @@ void main() {
     expect(cart.filteredProducts.map((product) => product.id), ['bread']);
   });
 
+  testWidgets('all five category filters fill one row on compact screens', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(320, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      ChangeNotifierProvider(
+        create: (_) => CartProvider(),
+        child: const FreshBasketApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final categories = ['All', 'Produce', 'Dairy', 'Bakery', 'Pantry'];
+    final rects = categories
+        .map(
+          (category) => tester.getRect(
+            find.byKey(Key('category-${category.toLowerCase()}')),
+          ),
+        )
+        .toList();
+
+    expect(rects, hasLength(5));
+    expect(rects.first.left, closeTo(20, 1));
+    expect(rects.last.right, closeTo(300, 1));
+    expect(rects.map((rect) => rect.top).toSet(), hasLength(1));
+
+    tester.view.physicalSize = const Size(1200, 900);
+    await tester.pumpAndSettle();
+
+    final wideRects = categories
+        .map(
+          (category) => tester.getRect(
+            find.byKey(Key('category-${category.toLowerCase()}')),
+          ),
+        )
+        .toList();
+    expect(wideRects.first.left, closeTo(20, 1));
+    expect(wideRects.last.right, closeTo(1180, 1));
+    expect(wideRects.map((rect) => rect.top).toSet(), hasLength(1));
+  });
+
   testWidgets('products can be added, adjusted, and cleared from the cart', (
     tester,
   ) async {

@@ -132,46 +132,49 @@ class ProductListScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 16),
                   SizedBox(
+                    width: double.infinity,
                     height: 39,
-                    child: ListView.separated(
-                      scrollDirection: Axis.horizontal,
-                      itemCount: provider.categories.length,
-                      separatorBuilder: (_, _) => const SizedBox(width: 8),
-                      itemBuilder: (context, index) {
-                        final category = provider.categories[index];
-                        final selected = provider.selectedCategory == category;
-                        return ChoiceChip(
-                          label: Text(category),
-                          selected: selected,
-                          showCheckmark: false,
-                          onSelected: (_) => context
-                              .read<CartProvider>()
-                              .selectCategory(category),
-                          backgroundColor: Colors.white,
-                          selectedColor: _forest,
-                          labelStyle: TextStyle(
-                            color: selected ? Colors.white : _muted,
-                            fontWeight: FontWeight.w600,
-                            fontSize: 12,
+                    child: Row(
+                      children: [
+                        for (
+                          var index = 0;
+                          index < provider.categories.length;
+                          index++
+                        ) ...[
+                          Expanded(
+                            flex: provider.categories[index].length < 5
+                                ? 5
+                                : provider.categories[index].length,
+                            child: _CategoryFilterChip(
+                              key: ValueKey(
+                                'category-${provider.categories[index].toLowerCase()}',
+                              ),
+                              category: provider.categories[index],
+                              selected:
+                                  provider.selectedCategory ==
+                                  provider.categories[index],
+                              onTap: () => context
+                                  .read<CartProvider>()
+                                  .selectCategory(provider.categories[index]),
+                            ),
                           ),
-                          side: BorderSide.none,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(13),
-                          ),
-                        );
-                      },
+                          if (index < provider.categories.length - 1)
+                            const SizedBox(width: 6),
+                        ],
+                      ],
                     ),
                   ),
                   const SizedBox(height: 21),
                   Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const Text(
-                        'Popular picks',
-                        style: TextStyle(
-                          color: _ink,
-                          fontSize: 18,
-                          fontWeight: FontWeight.w800,
+                      const Expanded(
+                        child: Text(
+                          'Popular picks',
+                          style: TextStyle(
+                            color: _ink,
+                            fontSize: 18,
+                            fontWeight: FontWeight.w800,
+                          ),
                         ),
                       ),
                       Text(
@@ -181,6 +184,8 @@ class ProductListScreen extends StatelessWidget {
                           fontSize: 12,
                           fontWeight: FontWeight.w500,
                         ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                       ),
                     ],
                   ),
@@ -225,6 +230,77 @@ class ProductListScreen extends StatelessWidget {
               ),
             ),
         ],
+      ),
+    );
+  }
+}
+
+class _CategoryFilterChip extends StatelessWidget {
+  const _CategoryFilterChip({
+    required this.category,
+    required this.selected,
+    required this.onTap,
+    super.key,
+  });
+
+  final String category;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final borderRadius = BorderRadius.circular(13);
+
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: '$category category filter',
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 180),
+        curve: Curves.easeOutCubic,
+        width: double.infinity,
+        height: 39,
+        decoration: BoxDecoration(
+          color: selected ? _forest : Colors.white,
+          borderRadius: borderRadius,
+          boxShadow: selected
+              ? [
+                  BoxShadow(
+                    color: _forest.withValues(alpha: 0.15),
+                    blurRadius: 9,
+                    offset: const Offset(0, 3),
+                  ),
+                ]
+              : null,
+        ),
+        child: Material(
+          color: Colors.transparent,
+          borderRadius: borderRadius,
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: borderRadius,
+            splashColor: Colors.white.withValues(alpha: 0.14),
+            child: Center(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 4),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    category,
+                    maxLines: 1,
+                    style: TextStyle(
+                      color: selected ? Colors.white : _muted,
+                      fontSize: MediaQuery.sizeOf(context).width < 360
+                          ? 10
+                          : 11,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -338,11 +414,13 @@ class _PromoBanner extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 11),
-                    const Text(
+                    Text(
                       'Good food,\nmade brighter.',
                       style: TextStyle(
                         color: Colors.white,
-                        fontSize: 27,
+                        fontSize: MediaQuery.sizeOf(context).width < 360
+                            ? 23
+                            : 27,
                         height: 1.08,
                         fontWeight: FontWeight.w800,
                         letterSpacing: -0.55,
@@ -430,7 +508,7 @@ class _PromoBanner extends StatelessWidget {
                                       ),
                                       SizedBox(height: 3),
                                       Text(
-                                        'When you spend ৳2,000+',
+                                        'Shop over ৳2,000',
                                         style: TextStyle(
                                           color: Colors.white,
                                           fontSize: 10,
