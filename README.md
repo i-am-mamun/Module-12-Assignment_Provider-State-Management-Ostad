@@ -11,6 +11,8 @@ data is stored locally in the app; no backend or database is used.
 - View item count, subtotal, a 10% discount on subtotals above ৳2,000, and the
   final total.
 - Clear the cart and return to shopping from the empty-cart screen.
+- View a locally bundled market photo banner with the discount threshold
+  highlighted, plus subtle transitions for cart and quantity interactions.
 
 ## Run
 

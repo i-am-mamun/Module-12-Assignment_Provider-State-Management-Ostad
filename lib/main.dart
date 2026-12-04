@@ -60,7 +60,11 @@ class ProductListScreen extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
-        titleSpacing: 20,
+        centerTitle: false,
+        toolbarHeight: 76,
+        titleSpacing: 9,
+        leadingWidth: 59,
+        leading: const _BrandMark(),
         title: const Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -68,15 +72,19 @@ class ProductListScreen extends StatelessWidget {
               'FRESH BASKET',
               style: TextStyle(
                 color: _forest,
-                fontSize: 11,
+                fontSize: 12,
                 fontWeight: FontWeight.w800,
-                letterSpacing: 1.7,
+                letterSpacing: 1.35,
               ),
             ),
-            SizedBox(height: 2),
+            SizedBox(height: 3),
             Text(
-              'Good food, good mood',
-              style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+              'Fresh market',
+              style: TextStyle(
+                color: _muted,
+                fontSize: 12,
+                fontWeight: FontWeight.w500,
+              ),
             ),
           ],
         ),
@@ -95,57 +103,7 @@ class ProductListScreen extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.all(20),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFE7F0E7),
-                      borderRadius: BorderRadius.circular(22),
-                    ),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              const Text(
-                                'A little greener,',
-                                style: TextStyle(
-                                  fontSize: 23,
-                                  height: 1.15,
-                                  fontWeight: FontWeight.w800,
-                                  color: _forest,
-                                ),
-                              ),
-                              const Text(
-                                'a lot fresher.',
-                                style: TextStyle(
-                                  fontSize: 23,
-                                  height: 1.2,
-                                  fontWeight: FontWeight.w800,
-                                  color: _forest,
-                                ),
-                              ),
-                              const SizedBox(height: 8),
-                              Text(
-                                'Everyday goodness, picked for you.',
-                                style: TextStyle(
-                                  color: _forest.withValues(alpha: 0.78),
-                                  fontSize: 12,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        const Icon(
-                          Icons.shopping_basket_rounded,
-                          size: 66,
-                          color: Color(0xFF6D9B70),
-                        ),
-                      ],
-                    ),
-                  ),
+                  const _PromoBanner(),
                   const SizedBox(height: 25),
                   const Text(
                     'Find your favourites',
@@ -268,6 +226,214 @@ class ProductListScreen extends StatelessWidget {
   }
 }
 
+class _BrandMark extends StatelessWidget {
+  const _BrandMark();
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(left: 17),
+      child: Center(
+        child: TweenAnimationBuilder<double>(
+          tween: Tween(begin: -0.12, end: 0),
+          duration: const Duration(milliseconds: 520),
+          curve: Curves.easeOutBack,
+          builder: (context, rotation, child) =>
+              Transform.rotate(angle: rotation, child: child),
+          child: Container(
+            width: 41,
+            height: 41,
+            decoration: BoxDecoration(
+              color: _forest,
+              borderRadius: BorderRadius.circular(14),
+              boxShadow: [
+                BoxShadow(
+                  color: _forest.withValues(alpha: 0.22),
+                  blurRadius: 12,
+                  offset: const Offset(0, 5),
+                ),
+              ],
+            ),
+            child: const Icon(Icons.spa_rounded, color: Colors.white, size: 23),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _PromoBanner extends StatelessWidget {
+  const _PromoBanner();
+
+  @override
+  Widget build(BuildContext context) {
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0, end: 1),
+      duration: const Duration(milliseconds: 650),
+      curve: Curves.easeOutCubic,
+      builder: (context, progress, child) => Opacity(
+        opacity: progress,
+        child: Transform.translate(
+          offset: Offset(0, 14 * (1 - progress)),
+          child: child,
+        ),
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(24),
+        child: SizedBox(
+          height: 244,
+          width: double.infinity,
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              Image.asset(
+                'assets/images/fresh_market.jpg',
+                fit: BoxFit.cover,
+                alignment: const Alignment(0.35, 0.48),
+                semanticLabel: 'Fresh vegetables at a local market',
+              ),
+              const DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.centerLeft,
+                    end: Alignment.centerRight,
+                    colors: [
+                      Color(0xE8173429),
+                      Color(0xBA173429),
+                      Color(0x24173429),
+                    ],
+                    stops: [0, 0.59, 1],
+                  ),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(19, 17, 18, 18),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 6,
+                      ),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.15),
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(
+                          color: Colors.white.withValues(alpha: 0.22),
+                        ),
+                      ),
+                      child: const Text(
+                        'FRESH  ·  LOCAL  ·  GOOD',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 9,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 1.15,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 11),
+                    const Text(
+                      'Good food,\nmade brighter.',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 27,
+                        height: 1.08,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: -0.55,
+                        shadows: [
+                          Shadow(
+                            color: Color(0x55000000),
+                            blurRadius: 12,
+                            offset: Offset(0, 2),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const Spacer(),
+                    Transform(
+                      alignment: Alignment.center,
+                      transform: Matrix4.identity()
+                        ..setEntry(3, 2, 0.001)
+                        ..rotateY(-0.035)
+                        ..rotateZ(-0.012),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 10,
+                        ),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFF9F8F1),
+                          borderRadius: BorderRadius.circular(15),
+                          border: Border.all(
+                            color: Colors.white.withValues(alpha: 0.8),
+                            width: 1.2,
+                          ),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withValues(alpha: 0.2),
+                              blurRadius: 16,
+                              offset: const Offset(0, 7),
+                            ),
+                          ],
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Container(
+                              width: 36,
+                              height: 36,
+                              decoration: BoxDecoration(
+                                color: const Color(0xFFE6EFE5),
+                                borderRadius: BorderRadius.circular(11),
+                              ),
+                              child: const Icon(
+                                Icons.sell_rounded,
+                                color: _forest,
+                                size: 19,
+                              ),
+                            ),
+                            const SizedBox(width: 10),
+                            const Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(
+                                  '10% OFF',
+                                  style: TextStyle(
+                                    color: _forest,
+                                    fontSize: 15,
+                                    height: 1.1,
+                                    fontWeight: FontWeight.w900,
+                                  ),
+                                ),
+                                SizedBox(height: 3),
+                                Text(
+                                  'When you spend ৳2,000+',
+                                  style: TextStyle(
+                                    color: _muted,
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class ProductCard extends StatelessWidget {
   const ProductCard({required this.product, super.key});
 
@@ -298,7 +464,10 @@ class ProductCard extends StatelessWidget {
                 color: product.color,
                 borderRadius: BorderRadius.circular(13),
               ),
-              child: Icon(product.icon, size: 49, color: _forest),
+              child: Hero(
+                tag: 'product-${product.id}',
+                child: Icon(product.icon, size: 49, color: _forest),
+              ),
             ),
           ),
           const SizedBox(height: 10),
@@ -332,27 +501,68 @@ class ProductCard extends StatelessWidget {
                   ),
                 ),
               ),
-              SizedBox(
-                height: 34,
-                child: FilledButton(
-                  onPressed: () =>
-                      context.read<CartProvider>().addToCart(product),
-                  style: FilledButton.styleFrom(
-                    backgroundColor: _forest,
-                    padding: const EdgeInsets.symmetric(horizontal: 10),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                  ),
-                  child: const Text(
-                    'Add',
-                    style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700),
-                  ),
-                ),
-              ),
+              _AddToCartButton(product: product),
             ],
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _AddToCartButton extends StatefulWidget {
+  const _AddToCartButton({required this.product});
+
+  final Product product;
+
+  @override
+  State<_AddToCartButton> createState() => _AddToCartButtonState();
+}
+
+class _AddToCartButtonState extends State<_AddToCartButton> {
+  bool _isPressed = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      label: 'Add ${widget.product.name} to cart',
+      child: Material(
+        color: _forest,
+        borderRadius: BorderRadius.circular(10),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(10),
+          onHighlightChanged: (pressed) {
+            if (_isPressed != pressed) {
+              setState(() => _isPressed = pressed);
+            }
+          },
+          onTap: () => context.read<CartProvider>().addToCart(widget.product),
+          child: AnimatedScale(
+            scale: _isPressed ? 0.94 : 1,
+            duration: const Duration(milliseconds: 120),
+            curve: Curves.easeOut,
+            child: Container(
+              height: 34,
+              padding: const EdgeInsets.symmetric(horizontal: 9),
+              child: const Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(Icons.add_rounded, color: Colors.white, size: 15),
+                  SizedBox(width: 2),
+                  Text(
+                    'Add',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -367,8 +577,29 @@ class _CartButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return InkWell(
       key: const Key('cart_button'),
-      onTap: () => Navigator.of(context)
-          .push(MaterialPageRoute<void>(builder: (_) => const CartScreen())),
+      onTap: () => Navigator.of(context).push(
+        PageRouteBuilder<void>(
+          pageBuilder: (context, animation, secondaryAnimation) =>
+              const CartScreen(),
+          transitionDuration: const Duration(milliseconds: 360),
+          transitionsBuilder: (context, animation, secondaryAnimation, child) {
+            final curved = CurvedAnimation(
+              parent: animation,
+              curve: Curves.easeOutCubic,
+            );
+            return FadeTransition(
+              opacity: curved,
+              child: SlideTransition(
+                position: Tween<Offset>(
+                  begin: const Offset(0.055, 0),
+                  end: Offset.zero,
+                ).animate(curved),
+                child: child,
+              ),
+            );
+          },
+        ),
+      ),
       borderRadius: BorderRadius.circular(15),
       child: Container(
         width: 47,
@@ -382,29 +613,36 @@ class _CartButton extends StatelessWidget {
           clipBehavior: Clip.none,
           children: [
             const Icon(Icons.shopping_bag_outlined, color: _forest, size: 23),
-            if (count > 0)
-              Positioned(
-                top: 3,
-                right: 3,
-                child: Container(
-                  constraints: const BoxConstraints(minWidth: 17),
-                  height: 17,
-                  padding: const EdgeInsets.symmetric(horizontal: 4),
-                  decoration: const BoxDecoration(
-                    color: Color(0xFFEA795B),
-                    shape: BoxShape.circle,
-                  ),
-                  alignment: Alignment.center,
-                  child: Text(
-                    '$count',
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 9,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                ),
+            Positioned(
+              top: 3,
+              right: 3,
+              child: AnimatedSwitcher(
+                duration: const Duration(milliseconds: 220),
+                transitionBuilder: (child, animation) =>
+                    ScaleTransition(scale: animation, child: child),
+                child: count == 0
+                    ? const SizedBox.shrink(key: ValueKey('empty'))
+                    : Container(
+                        key: ValueKey(count),
+                        constraints: const BoxConstraints(minWidth: 17),
+                        height: 17,
+                        padding: const EdgeInsets.symmetric(horizontal: 4),
+                        decoration: const BoxDecoration(
+                          color: Color(0xFFEA795B),
+                          shape: BoxShape.circle,
+                        ),
+                        alignment: Alignment.center,
+                        child: Text(
+                          '$count',
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 9,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                      ),
               ),
+            ),
           ],
         ),
       ),
@@ -426,24 +664,39 @@ class CartScreen extends StatelessWidget {
           style: TextStyle(fontWeight: FontWeight.w800),
         ),
       ),
-      body: provider.isEmpty
-          ? const _EmptyCart()
-          : Column(
-              children: [
-                Expanded(
-                  child: ListView.separated(
-                    padding: const EdgeInsets.fromLTRB(20, 8, 20, 18),
-                    itemCount: provider.items.length,
-                    separatorBuilder: (_, _) => const SizedBox(height: 12),
-                    itemBuilder: (context, index) {
-                      final item = provider.items[index];
-                      return _CartItemCard(item: item);
-                    },
+      body: AnimatedSwitcher(
+        duration: const Duration(milliseconds: 280),
+        switchInCurve: Curves.easeOutCubic,
+        transitionBuilder: (child, animation) => FadeTransition(
+          opacity: animation,
+          child: SlideTransition(
+            position: Tween<Offset>(
+              begin: const Offset(0, 0.035),
+              end: Offset.zero,
+            ).animate(animation),
+            child: child,
+          ),
+        ),
+        child: provider.isEmpty
+            ? const _EmptyCart(key: ValueKey('empty-cart'))
+            : Column(
+                key: const ValueKey('cart-items'),
+                children: [
+                  Expanded(
+                    child: ListView.separated(
+                      padding: const EdgeInsets.fromLTRB(20, 8, 20, 18),
+                      itemCount: provider.items.length,
+                      separatorBuilder: (_, _) => const SizedBox(height: 12),
+                      itemBuilder: (context, index) {
+                        final item = provider.items[index];
+                        return _CartItemCard(item: item);
+                      },
+                    ),
                   ),
-                ),
-                _CartSummary(provider: provider),
-              ],
-            ),
+                  _CartSummary(provider: provider),
+                ],
+              ),
+      ),
     );
   }
 }
@@ -471,7 +724,10 @@ class _CartItemCard extends StatelessWidget {
               color: item.product.color,
               borderRadius: BorderRadius.circular(13),
             ),
-            child: Icon(item.product.icon, color: _forest, size: 31),
+            child: Hero(
+              tag: 'product-${item.product.id}',
+              child: Icon(item.product.icon, color: _forest, size: 31),
+            ),
           ),
           const SizedBox(width: 13),
           Expanded(
@@ -522,11 +778,17 @@ class _CartItemCard extends StatelessWidget {
                   ),
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 10),
-                    child: Text(
-                      '${item.quantity}',
-                      style: const TextStyle(
-                        color: _ink,
-                        fontWeight: FontWeight.w700,
+                    child: AnimatedSwitcher(
+                      duration: const Duration(milliseconds: 180),
+                      transitionBuilder: (child, animation) =>
+                          ScaleTransition(scale: animation, child: child),
+                      child: Text(
+                        '${item.quantity}',
+                        key: ValueKey(item.quantity),
+                        style: const TextStyle(
+                          color: _ink,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                     ),
                   ),
@@ -665,12 +927,20 @@ class _SummaryRow extends StatelessWidget {
             fontWeight: prominent ? FontWeight.w800 : FontWeight.w500,
           ),
         ),
-        Text(
-          value,
-          style: TextStyle(
-            color: valueColor ?? _ink,
-            fontSize: prominent ? 18 : 13,
-            fontWeight: FontWeight.w800,
+        AnimatedSwitcher(
+          duration: const Duration(milliseconds: 180),
+          transitionBuilder: (child, animation) => FadeTransition(
+            opacity: animation,
+            child: ScaleTransition(scale: animation, child: child),
+          ),
+          child: Text(
+            value,
+            key: ValueKey(value),
+            style: TextStyle(
+              color: valueColor ?? _ink,
+              fontSize: prominent ? 18 : 13,
+              fontWeight: FontWeight.w800,
+            ),
           ),
         ),
       ],
@@ -679,7 +949,7 @@ class _SummaryRow extends StatelessWidget {
 }
 
 class _EmptyCart extends StatelessWidget {
-  const _EmptyCart();
+  const _EmptyCart({super.key});
 
   @override
   Widget build(BuildContext context) {
